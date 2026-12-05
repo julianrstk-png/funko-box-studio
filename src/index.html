@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FunkoBox Studio Pro — Criador de Caixas Funko Pop para A4 e A3</title>
+  <meta name="description" content="Crie caixas Funko Pop personalizadas de qualquer tamanho (inclusive Mosaico 5x para A4/A3), com berço interno, 42+ stickers, QR Code, remoção de fundo, Gemini IA e exportação 1:1." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="m-0 p-0">
+  <div class="fb-app" id="fbApp">
+    <!-- Barra Superior -->
+    <header class="fb-topbar">
+      <div class="fb-brand">
+        <div class="fb-logo-mark" title="FunkoBox Studio Pro">FB</div>
+        <input id="projectNameInput" type="text" class="fb-project-input" value="Minha Caixa Funko" aria-label="Nome do projeto" />
+        <span id="saveStatusBadge" class="text-[11px] text-[var(--muted-foreground,#64748b)] hidden 2xl:inline shrink-0">Salvo</span>
+        <div class="flex items-center gap-0.5 border-l border-[var(--border,#e2e8f0)] pl-2 shrink-0">
+          <button id="btnUndo" class="fb-icon-btn" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button id="btnRedo" class="fb-icon-btn" title="Refazer (Ctrl+Y)" aria-label="Refazer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="fb-mode-tabs" aria-label="Modos de visualização">
+        <button id="btnModeEditor" class="fb-mode-btn active" data-mode="editor">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M3 9h18"/></svg>
+          Editor 2D
+        </button>
+        <button id="btnMode3D" class="fb-mode-btn" data-mode="3d">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          Preview 3D
+        </button>
+        <button id="btnModeSheets" class="fb-mode-btn" data-mode="sheets">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          Folhas A4/A3
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="summaryPill" class="fb-summary-pill">11,5 × 16,0 × 9,0 cm • 3 Folhas A4</span>
+        <button id="btnSaveJson" class="fb-btn hidden lg:inline-flex" title="Salvar projeto no computador (.funkobox.json)">
+          Salvar
+        </button>
+        <button id="btnLoadJson" class="fb-btn hidden lg:inline-flex" title="Abrir projeto salvo (.json)">
+          Abrir
+        </button>
+        <button id="btnOpenExport" class="fb-btn fb-btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="btnOpenExportLabel">Exportar PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Área Principal -->
+    <div class="fb-main">
+      <!-- Barra de Ícones Esquerda -->
+      <aside class="fb-rail" aria-label="Ferramentas">
+        <button class="fb-rail-btn active" data-tab="box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <span>Caixa</span>
+        </button>
+        <button class="fb-rail-btn" data-tab="templates">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Modelos</span>
+        </button>
+        <button class="fb-rail-btn" data-tab="bg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          <span>Fundo</span>
+        </button>
+        <button class="fb-rail-btn" data-tab="text">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          <span>Texto</span>
+        </button>
+        <button class="fb-rail-btn" data-tab="elements">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>Figuras</span>
+        </button>
+        <button class="fb-rail-btn" data-tab="ai">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M5 19l.9 2.1L8 22l-2.1.9L5 25l-.9-2.1L2 22l2.1-.9L5 19z" transform="translate(14 -4) scale(0.6)"/></svg>
+          <span>IA</span>
+        </button>
+        <button class="fb-rail-btn" data-tab="layers">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Camadas</span>
+        </button>
+        <button class="fb-rail-btn" data-tab="guides">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+          <span>Corte</span>
+        </button>
+      </aside>
+
+      <!-- Painel Esquerdo Dinâmico -->
+      <aside class="fb-left-panel" id="leftPanel">
+        <div class="fb-panel-header">
+          <span id="leftPanelTitle">Tamanho & Estrutura da Caixa</span>
+          <button id="btnCollapseLeft" class="fb-icon-btn" title="Recolher painel">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+        </div>
+        <div class="fb-panel-scroll" id="leftPanelContent"></div>
+      </aside>
+
+      <!-- Palco Central -->
+      <main class="fb-center">
+        <!-- MODO 1: EDITOR 2D -->
+        <div id="viewEditor" class="flex-1 flex flex-col min-h-0">
+          <div class="fb-subbar">
+            <div class="fb-focus-pills" id="focusPills">
+              <button class="fb-pill-btn active" data-focus="all">Caixa Inteira</button>
+              <button class="fb-pill-btn" data-focus="front">Frente</button>
+              <button class="fb-pill-btn" data-focus="left">Lat. Esq.</button>
+              <button class="fb-pill-btn" data-focus="right">Lat. Dir.</button>
+              <button class="fb-pill-btn" data-focus="back">Costas</button>
+              <button class="fb-pill-btn" data-focus="top">Tampa</button>
+              <button class="fb-pill-btn" data-focus="bottom">Base</button>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 ml-auto">
+              <button id="windowCollisionAlert" type="button" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-700 border border-amber-500/40 cursor-pointer" title="Clique para selecionar o item que está sobre o recorte do visor">
+                ⚠ 0 item sobre o visor
+              </button>
+              <button id="btnZoomOut" class="fb-icon-btn !w-7 !h-7" title="Diminuir zoom">-</button>
+              <span id="zoomLabel" class="text-[11px] font-mono font-semibold w-10 text-center">100%</span>
+              <button id="btnZoomIn" class="fb-icon-btn !w-7 !h-7" title="Aumentar zoom">+</button>
+              <button id="btnZoomFit" class="fb-pill-btn" title="Ajustar à tela">Ajustar</button>
+            </div>
+          </div>
+          <div class="fb-canvas-viewport" id="canvasViewport">
+            <canvas id="editorCanvas" class="fb-editor-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- MODO 2: PREVIEW 3D -->
+        <div id="view3D" class="fb-3d-wrap hidden">
+          <div class="fb-subbar">
+            <div class="flex items-center gap-0.5 flex-wrap">
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground,#64748b)] mr-1">Ângulo:</span>
+              <button class="fb-pill-btn active" data-cam="3/4">3/4</button>
+              <button class="fb-pill-btn" data-cam="front">Frente</button>
+              <button class="fb-pill-btn" data-cam="right">Lat. Dir.</button>
+              <button class="fb-pill-btn" data-cam="left">Lat. Esq.</button>
+              <button class="fb-pill-btn" data-cam="back">Costas</button>
+              <button class="fb-pill-btn" data-cam="top">Topo</button>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 flex-wrap ml-auto">
+              <label class="flex items-center gap-1 text-[11px] font-medium whitespace-nowrap">
+                Tampa:
+                <input id="lidSlider" type="range" min="0" max="110" value="0" class="w-16 accent-[var(--primary,#2563eb)]" />
+                <span id="lidAngleLabel" class="font-mono text-[11px] w-7">0°</span>
+              </label>
+              <label class="flex items-center gap-1 text-[11px] font-medium whitespace-nowrap">
+                BOPP:
+                <select id="boppSelect" class="fb-select !w-auto !py-0.5 !px-1.5 !text-[11px]">
+                  <option value="gloss">Brilho</option>
+                  <option value="matte">Fosco</option>
+                  <option value="holo">Holográfico</option>
+                </select>
+              </label>
+              <label class="flex items-center gap-1 text-[11px] font-medium cursor-pointer whitespace-nowrap">
+                <input id="togglePopFigure" type="checkbox" checked class="accent-[var(--primary,#2563eb)]" />
+                Boneco
+              </label>
+            </div>
+          </div>
+          <div class="fb-3d-stage" id="preview3dStage"></div>
+          <div class="px-4 py-2 bg-[var(--card,#ffffff)] border-t border-[var(--border,#e2e8f0)] text-xs text-[var(--muted-foreground,#64748b)] flex items-center justify-between gap-2">
+            <span class="truncate">Arraste para girar a caixa em 360° • Roda do mouse para dar zoom</span>
+            <span id="preview3dDims" class="font-semibold text-[var(--foreground,#0f172a)] whitespace-nowrap shrink-0"></span>
+          </div>
+        </div>
+
+        <!-- MODO 3: FOLHAS A4 / A3 -->
+        <div id="viewSheets" class="flex-1 flex flex-col min-h-0 hidden">
+          <div class="fb-subbar">
+            <div class="flex items-center gap-2">
+              <span id="sheetsHeaderInfo" class="text-xs font-bold">Pronto para imprimir em escala 100%</span>
+            </div>
+            <div class="flex items-center gap-2 ml-auto">
+              <label class="flex items-center gap-1.5 text-xs font-medium">
+                Linhas:
+                <select id="sheetPreviewGuides" class="fb-select !w-auto !py-1 !px-2">
+                  <option value="full">Corte + Vinco coloridos</option>
+                  <option value="subtle">Discretas (cinza fino)</option>
+                  <option value="none">Sem linhas</option>
+                </select>
+              </label>
+              <button id="btnQuickExportPdf" class="fb-btn fb-btn-primary !py-1.5">Baixar PDF</button>
+            </div>
+          </div>
+          <div class="fb-sheets-wrap" id="sheetsGallery"></div>
+        </div>
+      </main>
+
+      <!-- Inspetor Direito -->
+      <aside class="fb-right-panel" id="rightPanel">
+        <div class="fb-panel-header">
+          <span id="rightPanelTitle">Propriedades</span>
+        </div>
+        <div class="fb-panel-scroll" id="rightPanelContent"></div>
+      </aside>
+    </div>
+
+    <!-- Inputs ocultos para upload -->
+    <input type="file" id="hiddenImageInput" accept="image/*" multiple class="hidden" />
+    <input type="file" id="hiddenBgImageInput" accept="image/*" class="hidden" />
+    <input type="file" id="hiddenAiRefInput" accept="image/*" class="hidden" />
+    <input type="file" id="hiddenFontInput" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+    <input type="file" id="hiddenJsonInput" accept=".json,.funkobox" class="hidden" />
+
+    <!-- Modal de Exportação -->
+    <div id="exportModal" class="fb-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+      <div class="fb-modal-card">
+        <div class="px-5 py-4 border-b border-[var(--border,#e2e8f0)] flex items-center justify-between">
+          <div>
+            <h2 id="exportModalTitle" class="text-base font-bold m-0">Exportar para Impressão 1:1</h2>
+            <p class="text-xs text-[var(--muted-foreground,#64748b)] m-0 mt-0.5">Medidas exatas em milímetros para recorte, BOPP, acetato e berço interno.</p>
+          </div>
+          <button id="btnCloseExportModal" class="fb-icon-btn" aria-label="Fechar">✕</button>
+        </div>
+
+        <div class="p-5 space-y-3.5 text-xs">
+          <div>
+            <label class="fb-label">Formato do Arquivo</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="fb-btn export-fmt-btn fb-btn-primary" data-fmt="pdf">PDF (1:1)</button>
+              <button type="button" class="fb-btn export-fmt-btn" data-fmt="png">PNGs Alta Res.</button>
+              <button type="button" class="fb-btn export-fmt-btn" data-fmt="svg">SVGs Vetor</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="fb-label" for="exportDpiSelect">Qualidade de Impressão</label>
+              <select id="exportDpiSelect" class="fb-select">
+                <option value="300">300 DPI — Gráfica / BOPP (Recomendado)</option>
+                <option value="150">150 DPI — Arquivo mais leve</option>
+              </select>
+            </div>
+            <div>
+              <label class="fb-label" for="exportGuidesSelect">Linhas de Corte e Vinco</label>
+              <select id="exportGuidesSelect" class="fb-select">
+                <option value="full">Completas (Corte vermelho + Vinco azul)</option>
+                <option value="subtle">Discretas (Cinza fino)</option>
+                <option value="none">Sem linhas (Só arte)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg bg-[var(--background,#f8fafc)] border border-[var(--border,#e2e8f0)]">
+              <input id="exportIncludeAcetate" type="checkbox" checked class="accent-[var(--primary,#2563eb)]" />
+              <span>Incluir folha do <strong>Molde do Visor de Acetato</strong> em tamanho real</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg bg-[var(--background,#f8fafc)] border border-[var(--border,#e2e8f0)]">
+              <input id="exportIncludeInsert" type="checkbox" checked class="accent-[var(--primary,#2563eb)]" />
+              <span>Incluir folha do <strong>Berço Interno (Suporte do Boneco)</strong></span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer p-2 rounded-lg bg-[var(--background,#f8fafc)] border border-[var(--border,#e2e8f0)]">
+              <input id="exportSilhouetteMarks" type="checkbox" class="accent-[var(--primary,#2563eb)]" />
+              <span>Adicionar <strong>Marcas de Registro Silhouette / Cricut</strong> (Print & Cut)</span>
+            </label>
+          </div>
+
+          <div class="p-3 rounded-lg bg-[var(--background,#f8fafc)] border border-[var(--border,#e2e8f0)] space-y-1">
+            <div class="font-bold text-[var(--foreground,#0f172a)]">Checklist antes de imprimir:</div>
+            <ul class="m-0 pl-4 space-y-1 text-[var(--muted-foreground,#64748b)]">
+              <li>Na janela de impressão do PDF, marque <strong>"Tamanho real" / "Escala 100%"</strong> (nunca "Ajustar à página").</li>
+              <li>Confira a <strong>Régua de 5 cm</strong> impressa no rodapé com uma régua física após imprimir.</li>
+              <li>No Modo Mosaico (caixas grandes), alinhe as cruzetas <strong>⊕</strong> sobre a faixa de 12 mm antes de colar.</li>
+            </ul>
+          </div>
+
+          <div id="exportProgressWrap" class="hidden space-y-1">
+            <div class="flex justify-between font-semibold">
+              <span id="exportProgressText">Gerando folhas...</span>
+              <span id="exportProgressPct">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--background,#f1f5f9)] overflow-hidden border border-[var(--border,#e2e8f0)]">
+              <div id="exportProgressBar" class="h-full bg-[var(--primary,#2563eb)] transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-5 py-3.5 border-t border-[var(--border,#e2e8f0)] flex items-center justify-end gap-2 bg-[var(--background,#f8fafc)]">
+          <button id="btnCancelExport" class="fb-btn">Cancelar</button>
+          <button id="btnRunExport" class="fb-btn fb-btn-primary">Gerar e Baixar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast de Notificação -->
+    <div id="toastBox" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[80] hidden px-4 py-2 rounded-full text-xs font-semibold shadow-lg bg-slate-900 text-white pointer-events-none"></div>
+  </div>
+
+  <script src="qrcode.js"></script>
+  <script src="stickers.js"></script>
+  <script src="dieline.js"></script>
+  <script src="templates.js"></script>
+  <script src="gemini-ai.js"></script>
+  <script src="renderer.js"></script>
+  <script src="pdf-exporter.js"></script>
+  <script src="preview3d.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>
